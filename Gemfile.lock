@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    omniship (0.6.6)
+    omniship (0.6.7)
       json
       nokogiri (~> 1.16)
       rest-client
