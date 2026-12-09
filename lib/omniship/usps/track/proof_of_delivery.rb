@@ -7,12 +7,12 @@ module Omniship
       # accompany the delivery scan is exposed here.
       class ProofOfDelivery < Omniship::Base
         def received_by
-          value = root['name'] || root['firm']
+          value = root['recipientName'] || root['firm']
           value unless value.nil? || value.empty?
         end
 
         def signed_by
-          value = root['name']
+          value = root['recipientName']
           value unless value.nil? || value.empty?
         end
       end

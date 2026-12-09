@@ -46,8 +46,8 @@ module Omniship
         end
 
         def scheduled_delivery
-          Omniship::USPS.parse_timestamp(root['expectedDeliveryTimeStamp'], nil) ||
-            Omniship::USPS.parse_timestamp(root['guaranteedDeliveryTimeStamp'], nil) ||
+          Omniship::USPS.parse_timestamp(root.dig('deliveryDateExpectation', 'expectedDeliveryDate'), nil) ||
+            Omniship::USPS.parse_timestamp(root.dig('deliveryDateExpectation', 'guaranteedDeliveryDate'), nil) ||
             delivered_at
         end
 

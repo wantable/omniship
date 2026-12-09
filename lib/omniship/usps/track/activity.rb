@@ -19,7 +19,8 @@ module Omniship
           return if ts.nil? || ts.length == 0
 
           offset = root['GMTOffset']
-          ts = "#{ts}#{offset}" if offset && offset.length > 0
+          has_tz = ts.end_with?('Z') || ts.match?(/[+-]\d{2}:\d{2}$/)
+          ts = "#{ts}#{offset}" if offset && offset.length > 0 && !has_tz
 
           Omniship::USPS.parse_timestamp(ts, nil)
         end

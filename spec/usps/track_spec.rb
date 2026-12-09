@@ -37,7 +37,7 @@ describe "USPS::Track" do
     package = trk.shipment.packages.first
 
     delivered_event = package.activity.find { |a| a.code == '01' }
-    delivered_event.root['name'] = 'J SMITH'
+    delivered_event.root['recipientName'] = 'J SMITH'
 
     pod = package.proof_of_delivery
     expect(pod).to_not be_nil

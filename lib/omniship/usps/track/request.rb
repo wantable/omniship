@@ -3,9 +3,9 @@ module Omniship
     module Track
       class Request
         TEST_URL = 'https://api-cat.usps.com/'.freeze
-        LIVE_URL = 'https://api.usps.com/'.freeze
+        LIVE_URL = 'https://apis.usps.com/'.freeze
 
-        TRACK_PATH = 'tracking/v3/tracking/'.freeze
+        TRACK_PATH = 'tracking/v3r2/tracking'.freeze
 
         class << self
           def endpoint
@@ -30,14 +30,14 @@ module Omniship
 
           private
 
-          # https://developer.usps.com/trackingv3#tag/Resources/operation/get-package-tracking
+          # https://apis.usps.com/tracking/v3r2
           def track_shipment(tracking_number, bearer_token, options)
-            url = endpoint + TRACK_PATH + tracking_number
+            url = endpoint + TRACK_PATH
 
-            params = {}
-            params[:expand] = options[:expand] || 'DETAIL'
-            params[:destinationZIPCode] = options[:destination_zip_code] if options.key?(:destination_zip_code)
-            params[:mailingDate] = options[:mailing_date] if options.key?(:mailing_date)
+            body = [{ 'trackingNumber' => tracking_number }]
+            body[0]['mailingDate'] = options[:mailing_date] if options.key?(:mailing_date)
+            body[0]['destinationZIPCode'] = options[:destination_zip_code] if options.key?(:destination_zip_code)
+            body[0]['includeVeriPoint'] = options[:include_veri_point] if options.key?(:include_veri_point)
 
             headers = {
               'Authorization' => "Bearer #{bearer_token}",
@@ -51,15 +51,14 @@ module Omniship
               puts url
               puts 'Headers:'
               puts headers.to_json
-              puts 'Params:'
-              puts params.to_json
+              puts 'Body:'
+              puts body.to_json
             end
 
-            headers[:params] = params
-
             raw_response = RestClient::Request.execute(
-              method: :get,
+              method: :post,
               url: url,
+              payload: body.to_json,
               content_type: 'application/json',
               accept: 'application/json',
               timeout: Omniship.track_timeout,
@@ -69,7 +68,8 @@ module Omniship
 
             puts raw_response&.body if Omniship.debug
 
-            JSON.parse(raw_response.body)
+            parsed = JSON.parse(raw_response.body)
+            parsed.is_a?(Array) ? parsed[0] : parsed
           rescue RestClient::NotFound, RestClient::BadRequest, RestClient::Unauthorized => e
             parse_response_for_error(e.response.body)
           end
