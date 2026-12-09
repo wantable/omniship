@@ -1,3 +1,3 @@
 module Omniship
-  VERSION = '0.6.9'
+  VERSION = '0.6.8'
 end
