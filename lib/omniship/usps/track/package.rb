@@ -2,7 +2,7 @@ module Omniship
   module USPS
     module Track
       class Package < Omniship::Base
-        # https://about.usps.com/publications/pub97/pub97_appi.htm
+        # https://postalpro.usps.com/product-tracking-and-reporting/scan-events-descriptions
         HAS_LEFT_CODES = [
           "SF", # UNDOCUMENTED but seems to be "Acceptance" (Departed Post Office)
           "03", # Accept or Pickup (by carrier)
@@ -12,16 +12,18 @@ module Omniship
           "82", # Departed Shipping Partner Facility
           "16", # Available for Returns Agent
           "MR", # UNDOCUMENTED Picked Up and Processed by Agent
-          "OF", # When a mailpiece receives the physical scan “arrival at unit”
+          "OF", # When a mailpiece receives the physical scan "arrival at unit"
           "DX", # If no delivery scan made 14 hours after OF status. (Awaiting Delivery Scan)
           "07", # Arrival at Unit
-          "PC"  # Sorting / Processing Complete - After a mailpiece receives the “07 Arrival at Unit” scan
+          "PC", # Sorting / Processing Complete - After a mailpiece receives the "07 Arrival at Unit" scan
+          "OA"  # Origin Acceptance (accepted at origin sort facility, Start the Clock event)
         ].freeze
 
         HAS_ARRIVED_CODES = [
           "01", # Delivered*
           "17", # Picked Up By Agent, Tendered to Returns Agent
-          "MR"  # UNDOCUMENTED Picked Up and Processed by Agent
+          "MR", # UNDOCUMENTED Picked Up and Processed by Agent
+          "43"  # Picked Up (at postal facility or smart parcel locker)
         ].freeze
 
         def tracking_number
