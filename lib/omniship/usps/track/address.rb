@@ -15,7 +15,7 @@ module Omniship
         end
 
         def postal_code
-          root['eventZIP']
+          root['eventZIPCode']
         end
 
         def to_s
